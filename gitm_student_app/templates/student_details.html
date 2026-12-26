@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}{{ student.full_name }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Student details</h1>
+ <div class="actions">
+  <a class="btn btn-ghost" href="{{ url_for('students.dashboard') }}">&laquo; Dashboard</a>
+
+  <a class="btn btn-primary" href="{{ url_for('students.edit_student', student_id=student.id) }}">
+    Edit Student Details
+  </a>
+
+  <a class="btn btn-primary" href="{{ url_for('students.new_student') }}">+ Register another</a>
+</div>
+
+<section class="card">
+  <h2>{{ student.full_name }}</h2>
+  <p><span class="badge badge-lg">{{ student.git_no }}</span></p>
+  <dl class="details">
+    <div><dt>Mother's name</dt><dd>{{ student.mother_name }}</dd></div>
+    <div><dt>EN No.</dt><dd>{{ student.en_no }}</dd></div>
+    <div><dt>Class</dt><dd>{{ student.class_name }}</dd></div>
+    <div><dt>Branch</dt><dd>{{ student.branch }}</dd></div>
+    <div><dt>Admission year</dt><dd>{{ student.admission_year }}</dd></div>
+    <div><dt>Student mobile</dt><dd>{{ student.student_mobile }}</dd></div>
+    <div><dt>Parent mobile</dt><dd>{{ student.parent_mobile }}</dd></div>
+    <div><dt>Date of birth</dt><dd>{{ student.date_of_birth|dmy }}</dd></div>
+    <div><dt>Blood group</dt><dd>{{ student.blood_group.replace('-', '\u2212') }}</dd></div>
+    <div class="wide"><dt>Address</dt><dd class="pre">{{ student.address }}</dd></div>
+    <div><dt>Registered</dt><dd>{{ student.created_at|ts }}</dd></div>
+  </dl>
+
+  <h3>Photo No.</h3>
+  <form method="post" action="{{ url_for('students.set_photo_no', student_id=student.id) }}" class="photo-form" data-loading>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="return_to" value="details">
+    <input type="text" name="photo_no" value="{{ student.photo_no or '' }}" maxlength="20" aria-label="Photo No." placeholder="Not assigned">
+    <button type="submit" class="btn btn-primary">Update Photo No.</button>
+  </form>
+</section>
+
+{% if g.admin.role == 'superadmin' %}
+<section class="card">
+  <h3>Correct GIT number (audited)</h3>
+  <p class="muted">Only use this to fix an incorrectly assigned number. The old and new numbers and your reason are recorded in the audit log.</p>
+  <form method="post" action="{{ url_for('students.git_correct', student_id=student.id) }}" class="inline-fields" data-loading>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field">
+      <label for="new_serial">New serial for {{ student.admission_year }}</label>
+      <input id="new_serial" name="new_serial" type="number" min="1" max="99999" required>
+    </div>
+    <div class="field grow">
+      <label for="reason">Reason *</label>
+      <input id="reason" name="reason" type="text" minlength="5" maxlength="200" required>
+    </div>
+    <button type="submit" class="btn btn-gold">Correct GIT No.</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

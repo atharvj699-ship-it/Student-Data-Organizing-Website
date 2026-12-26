@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Administrator sign-in{% endblock %}
+{% block content %}
+<section class="card login-card">
+  <h1>Administrator sign-in</h1>
+  <p class="muted">Sign in to manage student records.</p>
+  <form method="post" action="{{ url_for('auth.login') }}" data-loading>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field">
+      <label for="username">Username</label>
+      <input id="username" name="username" type="text" autocomplete="username" required maxlength="50" autofocus>
+    </div>
+    <div class="field">
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="1024">
+    </div>
+    <button type="submit" class="btn btn-primary btn-block">Sign in</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GITM | Student Registration Portal</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 25px 15px;
+            background: #f3f5fa;
+            font-family: Arial, sans-serif;
+            color: #26334d;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: auto;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        .header {
+            background: #12306b;
+            color: white;
+            padding: 25px 20px;
+            text-align: center;
+            border-bottom: 5px solid #c9a227;
+        }
+
+        .logo {
+            width: 85px;
+            height: 85px;
+            object-fit: contain;
+            background: white;
+            border-radius: 50%;
+            padding: 5px;
+            margin-bottom: 10px;
+        }
+
+        .header h1 {
+            margin: 5px 0;
+            font-size: 25px;
+        }
+
+        .header p {
+            margin: 6px 0;
+            font-size: 14px;
+            color: #e5eaf5;
+        }
+
+        .content {
+            padding: 28px;
+        }
+
+        .welcome {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .welcome h2 {
+            color: #12306b;
+            margin-bottom: 8px;
+        }
+
+        .welcome p {
+            color: #68758b;
+            line-height: 1.5;
+        }
+
+        .notice {
+            background: #f3f6fc;
+            border-left: 4px solid #c9a227;
+            padding: 13px;
+            border-radius: 5px;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            color: #12306b;
+            font-size: 18px;
+            border-bottom: 2px solid #c9a227;
+            padding-bottom: 9px;
+            margin-top: 25px;
+        }
+
+        label {
+            display: block;
+            margin: 16px 0 7px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd2df;
+            border-radius: 6px;
+            font-size: 15px;
+            background: white;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #12306b;
+            box-shadow: 0 0 0 2px rgba(18,48,107,0.10);
+        }
+
+        textarea {
+            resize: vertical;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 28px;
+            background: #12306b;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0d2452;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 16px;
+            background: #f3f5fa;
+            color: #68758b;
+            font-size: 12px;
+        }
+
+        @media (max-width: 500px) {
+            body {
+                padding: 10px;
+            }
+
+            .content {
+                padding: 20px 16px;
+            }
+
+            .header h1 {
+                font-size: 21px;
+            }
+        }
+        .error {
+    color: #c62828;
+    font-size: 14px;
+    margin-top: 5px;
+    font-weight: 600;
+}
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <!-- Add the official GITM logo file here later -->
+        <img src="{{ url_for('static', filename='img/gitm_logo.png') }}"
+     alt="GITM College Logo"
+     class="logo">
+
+        <h1>GITM</h1>
+        <p>Student Information Management System</p>
+    </div>
+
+    <div class="content">
+
+        <div class="welcome">
+            <h2>Student Registration Portal</h2>
+            <p>
+                Welcome! Please submit your personal and academic
+                information for college records.
+            </p>
+        </div>
+
+        <div class="notice">
+            <strong>Important Instructions:</strong><br>
+            1. Enter your details carefully.<br>
+            2. Verify all information before submission.<br>
+            3. Only one submission is allowed per student.<br>
+            4. Contact college administration for corrections.
+        </div>
+{% if submitted %}
+    <div class="result">
+        <h2>Registration Submitted Successfully!</h2>
+        <p>Your GIT Number is:</p>
+        <h1>{{ git_no }}</h1>
+        <p>Please save your GIT Number for future reference.</p>
+    </div>
+{% else %}
+        <form method="POST">
+            {% if errors %}
+<div class="error">
+    <strong>Please correct these errors:</strong>
+    <ul>
+        {% for field, message in errors.items() %}
+        <li>{{ field }}: {{ message }}</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <h3 class="section-title">Student Verification</h3>
+
+           <label>EN Number</label>
+<input type="text" name="en_no"
+       value="{{ values.get('en_no', '') }}"
+       placeholder="Enter your EN Number" required>
+
+{% if errors.get('en_no') %}
+<p class="error">{{ errors.get('en_no') }}</p>
+{% endif %}
+
+            <label>Verification Code</label>
+<input type="text" name="verification_code"
+       placeholder="Enter your verification code"
+       maxlength="8" required>
+
+{% if errors.get('verification_code') %}
+<p class="error">{{ errors.get('verification_code') }}</p>
+{% endif %}
+            <h3 class="section-title">Personal Information</h3>
+
+            <label>Full Name (Surname First Middle)</label>
+            <input type="text" name="full_name" required>
+
+            <label>Mother's Name</label>
+            <input type="text" name="mother_name" required>
+
+            <label>Date of Birth</label>
+            <input type="date" name="date_of_birth" required>
+
+            <label>Blood Group</label>
+            <input type="text" name="blood_group" required>
+
+            <h3 class="section-title">Academic Information</h3>
+
+            <label>Class</label>
+            <select name="class_name" required>
+                <option value="">Select Class</option>
+                <option value="FE">FE</option>
+                <option value="SE">SE</option>
+                <option value="MCA">MCA</option>
+                <option value="MMS">MMS</option>
+            </select>
+
+            <label>Branch</label>
+<select name="branch" id="branch">
+    <option value="">Select Branch (Optional for MCA/MMS)</option>
+    <option value="Civil">Civil</option>
+    <option value="Mechanical">Mechanical</option>
+    <option value="Chemical">Chemical</option>
+    <option value="ENTC">ENTC</option>
+    <option value="Cyber">Cyber</option>
+    <option value="Computer">Computer</option>
+    <option value="CSE AIML">CSE AIML</option>
+</select>
+
+            <h3 class="section-title">Contact Information</h3>
+
+            <label>Student Mobile Number</label>
+            <input type="tel" name="student_mobile"
+                   placeholder="10-digit mobile number" required>
+
+            <label>Parent Mobile Number</label>
+            <input type="tel" name="parent_mobile"
+                   placeholder="10-digit mobile number" required>
+
+            <label>Address</label>
+            <textarea name="address" rows="3"
+                      placeholder="Enter your complete address"
+                      required></textarea>
+
+            <button type="submit">Submit Information</button>
+
+        </form>
+        {% endif %}
+    </div>
+
+    <div class="footer">
+        GITM Student Information Portal
+    </div>
+
+</div>
+
+</body>
+</html>

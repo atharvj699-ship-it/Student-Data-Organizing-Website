@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GITM | Student Verification Codes</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 25px 15px;
+            background: #f3f5fa;
+            font-family: Arial, sans-serif;
+            color: #26334d;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 35px auto;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        .header {
+            background: #12306b;
+            color: white;
+            padding: 25px;
+            text-align: center;
+            border-bottom: 5px solid #c9a227;
+        }
+
+        .logo {
+            width: 85px;
+            height: 85px;
+            object-fit: contain;
+            background: white;
+            border-radius: 50%;
+            padding: 5px;
+            margin-bottom: 10px;
+        }
+
+        .header h1 {
+            margin: 5px 0;
+            font-size: 25px;
+        }
+
+        .header p {
+            margin: 6px 0;
+            color: #e5eaf5;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        h2 {
+            color: #12306b;
+        }
+
+        .description {
+            color: #68758b;
+            line-height: 1.6;
+        }
+
+        label {
+            display: block;
+            margin: 22px 0 8px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #cbd2df;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #12306b;
+            box-shadow: 0 0 0 2px rgba(18,48,107,0.10);
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 22px;
+            background: #12306b;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0d2452;
+        }
+
+        .result {
+            margin-top: 25px;
+            padding: 22px;
+            background: #f3f6fc;
+            border-left: 5px solid #c9a227;
+            border-radius: 7px;
+            text-align: center;
+        }
+
+        .code {
+            font-size: 32px;
+            font-weight: bold;
+            letter-spacing: 5px;
+            color: #12306b;
+            margin: 18px 0;
+        }
+
+        .message {
+            padding: 12px;
+            background: #fff4e5;
+            border-radius: 5px;
+            line-height: 1.5;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 25px;
+            color: #12306b;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .footer {
+            padding: 16px;
+            text-align: center;
+            background: #f3f5fa;
+            color: #68758b;
+            font-size: 12px;
+        }
+
+        @media (max-width: 500px) {
+            .content {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 21px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <img src="{{ url_for('static', filename='img/gitm_logo.png') }}"
+             alt="GITM College Logo"
+             class="logo">
+
+        <h1>GITM</h1>
+        <p>Student Information Management System</p>
+    </div>
+
+    <div class="content">
+
+        <h2>Student Verification Code</h2>
+
+        <p class="description">
+            Generate a one-time verification code for a student
+            before their online registration.
+        </p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="message">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST">
+
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <label for="en_no">Student EN Number</label>
+
+            <input
+                type="text"
+                id="en_no"
+                name="en_no"
+                maxlength="20"
+                required
+                autocomplete="off"
+                placeholder="Enter Student EN Number"
+            >
+
+            <button type="submit">
+                Generate Verification Code
+            </button>
+
+        </form>
+
+        {% if generated_code %}
+            <div class="result">
+
+                <h2>Code Generated Successfully!</h2>
+
+                <strong>EN Number:</strong>
+                {{ generated_en_no }}
+
+                <p>Your verification code:</p>
+
+                <div class="code">{{ generated_code }}</div>
+
+                <p>Valid for 7 days.</p>
+
+                <strong>Important:</strong>
+                <p>
+                    Share this code privately with the student.
+                    It can only be used once. Generate a new code
+                    if the previous one is lost.
+                </p>
+
+            </div>
+        {% endif %}
+
+        <a class="back"
+           href="{{ url_for('students.dashboard') }}">
+            ← Back to Dashboard
+        </a>
+
+    </div>
+
+    <div class="footer">
+        GITM Student Information Portal
+    </div>
+
+</div>
+
+</body>
+</html>

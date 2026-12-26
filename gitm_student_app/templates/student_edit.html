@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}Edit Student Details{% endblock %}
+
+{% macro err(name) %}
+{% if errors.get(name) %}
+<span class="field-error" id="{{ name }}-error">{{ errors[name] }}</span>
+{% endif %}
+{% endmacro %}
+
+{% block content %}
+<div class="page-head">
+  <h1>Edit Student Details</h1>
+  <a class="btn btn-ghost" href="{{ url_for('students.student_details', student_id=student.id) }}">
+    &laquo; Back to student details
+  </a>
+</div>
+
+<section class="card">
+  <p class="muted">
+    Correct the student's information below. EN Number and GIT Number cannot be changed here.
+  </p>
+
+  <form method="post"
+        action="{{ url_for('students.edit_student', student_id=student.id) }}"
+        class="grid-form"
+        data-loading
+        autocomplete="off">
+
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="field span-2">
+      <label>EN Number (Protected)</label>
+      <input type="text" value="{{ student.en_no }}" readonly>
+    </div>
+
+    <div class="field">
+      <label>GIT Number (Protected)</label>
+      <input type="text" value="{{ student.git_no }}" readonly>
+    </div>
+
+    <div class="field">
+      <label>Admission Year (Protected)</label>
+      <input type="text" value="{{ student.admission_year }}" readonly>
+    </div>
+
+    <div class="field span-2 {{ 'has-error' if errors.get('full_name') }}">
+      <label for="full_name">Full name (Surname First Middle) *</label>
+      <input id="full_name" name="full_name" type="text"
+             required maxlength="100"
+             value="{{ values.get('full_name', '') }}">
+      {{ err('full_name') }}
+    </div>
+
+    <div class="field span-2 {{ 'has-error' if errors.get('mother_name') }}">
+      <label for="mother_name">Mother's name *</label>
+      <input id="mother_name" name="mother_name" type="text"
+             required maxlength="100"
+             value="{{ values.get('mother_name', '') }}">
+      {{ err('mother_name') }}
+    </div>
+
+    <div class="field {{ 'has-error' if errors.get('class_name') }}">
+      <label for="class_name">Class *</label>
+      <select id="class_name" name="class_name" required>
+        <option value="">Select class</option>
+        {% for c in CLASS_CHOICES %}
+        <option value="{{ c }}" {{ 'selected' if values.get('class_name') == c }}>{{ c }}</option>
+        {% endfor %}
+      </select>
+      {{ err('class_name') }}
+    </div>
+
+    <div class="field {{ 'has-error' if errors.get('branch') }}">
+      <label for="branch">Branch</label>
+      <select id="branch" name="branch">
+        <option value="">Select branch</option>
+        {% for b in BRANCH_CHOICES %}
+        <option value="{{ b }}" {{ 'selected' if values.get('branch') == b }}>{{ b }}</option>
+        {% endfor %}
+      </select>
+      {{ err('branch') }}
+    </div>
+
+    <div class="field {{ 'has-error' if errors.get('student_mobile') }}">
+      <label for="student_mobile">Student mobile *</label>
+      <input id="student_mobile" name="student_mobile"
+             type="tel" inputmode="numeric" required maxlength="16"
+             value="{{ values.get('student_mobile', '') }}">
+      {{ err('student_mobile') }}
+    </div>
+
+    <div class="field {{ 'has-error' if errors.get('parent_mobile') }}">
+      <label for="parent_mobile">Parent mobile *</label>
+      <input id="parent_mobile" name="parent_mobile"
+             type="tel" inputmode="numeric" required maxlength="16"
+             value="{{ values.get('parent_mobile', '') }}">
+      {{ err('parent_mobile') }}
+    </div>
+
+    <div class="field {{ 'has-error' if errors.get('date_of_birth') }}">
+      <label for="date_of_birth">Date of birth *</label>
+      <input id="date_of_birth" name="date_of_birth"
+             type="date" required
+             value="{{ values.get('date_of_birth', '') }}">
+      {{ err('date_of_birth') }}
+    </div>
+
+    <div class="field {{ 'has-error' if errors.get('blood_group') }}">
+      <label for="blood_group">Blood group *</label>
+      <select id="blood_group" name="blood_group" required>
+        <option value="">Select blood group</option>
+        {% for bg in BLOOD_GROUP_CHOICES %}
+        <option value="{{ bg }}" {{ 'selected' if values.get('blood_group') == bg }}>
+          {{ bg.replace('-', '\u2212') }}
+        </option>
+        {% endfor %}
+      </select>
+      {{ err('blood_group') }}
+    </div>
+
+    <div class="field span-4 {{ 'has-error' if errors.get('address') }}">
+      <label for="address">Full address *</label>
+      <textarea id="address" name="address" rows="3"
+                required maxlength="500">{{ values.get('address', '') }}</textarea>
+      {{ err('address') }}
+    </div>
+
+    <div class="form-actions span-4">
+      <button type="submit" class="btn btn-primary">Save Changes</button>
+      <a class="btn btn-ghost"
+         href="{{ url_for('students.student_details', student_id=student.id) }}">
+        Cancel
+      </a>
+    </div>
+  </form>
+</section>
+{% endblock %}

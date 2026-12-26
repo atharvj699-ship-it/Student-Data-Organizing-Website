@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}GIT number administration{% endblock %}
+{% block content %}
+<div class="page-head"><h1>GIT number administration</h1>
+  <a class="btn btn-ghost" href="{{ url_for('students.dashboard') }}">&laquo; Dashboard</a></div>
+
+<section class="card notice">
+  <h2>Format needs college confirmation</h2>
+  <p>Current assumed format: <strong>{{ fmt.prefix }}</strong> + {{ fmt.year_digits }}-digit admission year + serial padded to {{ fmt.serial_width }} digits
+     (for example <strong>{{ example }}</strong>). New years start at serial {{ fmt.serial_start }}.
+     Serials continue across all classes and branches within an admission year.</p>
+  <p class="muted">The shared examples (EN26148429 &rarr; GIT26259, EN26192228 &rarr; GIT26225) do not show how serials are derived,
+     so this layout is configurable and must be confirmed by the college before production use. If numbers were already issued for a year,
+     set the next serial below <em>before</em> registering students.</p>
+</section>
+
+<section class="card">
+  <h2>Serial series by admission year</h2>
+  {% if sequences %}
+  <table class="data-table">
+    <thead><tr><th>Admission year</th><th>Students</th><th>Highest serial used</th><th>Next GIT No.</th><th>Updated</th></tr></thead>
+    <tbody>
+    {% for s in sequences %}
+      <tr>
+        <td data-label="Admission year">{{ s.admission_year }}</td>
+        <td data-label="Students">{{ s.student_count }}</td>
+        <td data-label="Highest serial used">{{ s.max_serial or '&mdash;'|safe }}</td>
+        <td data-label="Next GIT No."><span class="badge">{{ s.next_git_no }}</span></td>
+        <td data-label="Updated">{{ s.updated_at|ts }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No series yet. A series is created automatically for an admission year when its first student is saved, or you can set one below.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Set next serial for a year (audited)</h2>
+  <form method="post" action="{{ url_for('students.git_set_sequence') }}" class="inline-fields" data-loading>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field">
+      <label for="admission_year">Admission year</label>
+      <input id="admission_year" name="admission_year" type="number" min="2000" max="2099" value="{{ current_year }}" required>
+    </div>
+    <div class="field">
+      <label for="next_serial">Next serial</label>
+      <input id="next_serial" name="next_serial" type="number" min="1" max="99999" required>
+    </div>
+    <div class="field grow">
+      <label for="reason">Reason *</label>
+      <input id="reason" name="reason" type="text" minlength="5" maxlength="200" required>
+    </div>
+    <button type="submit" class="btn btn-gold">Update</button>
+  </form>
+</section>
+
+<section class="card table-card">
+  <h2>Recent audit log</h2>
+  <table class="data-table">
+    <thead><tr><th>When</th><th>Administrator</th><th>Action</th><th>Details</th></tr></thead>
+    <tbody>
+    {% for l in logs %}
+      <tr>
+        <td data-label="When">{{ l.created_at|ts }}</td>
+        <td data-label="Administrator">{{ l.admin_username or 'unknown' }}</td>
+        <td data-label="Action">{{ l.action }}</td>
+        <td data-label="Details" class="pre small">{{ l.details or '' }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

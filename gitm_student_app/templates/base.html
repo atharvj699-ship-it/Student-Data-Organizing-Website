@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#12306b">
+  <title>{% block title %}{% endblock %} &middot; {{ college_name }} Student Information</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/apple-touch-icon.png') }}">
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="{{ url_for('students.index') }}">
+        <img class="brand-logo" src="{{ url_for('static', filename='img/gitm_logo.png') }}" alt="GITM logo" width="54" height="56">
+        <span class="brand-text">
+          <strong>{{ college_name }}</strong>
+          <small>Student Information Management</small>
+        </span>
+      </a>
+      {% if g.admin %}
+      <nav class="main-nav" aria-label="Main">
+        <a href="{{ url_for('students.dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('students.new_student') }}">Register Student</a>
+        {% if g.admin.role == 'superadmin' %}<a href="{{ url_for('students.git_admin') }}">GIT Numbers</a>{% endif %}
+        <form method="post" action="{{ url_for('auth.logout') }}" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-ghost btn-small">Sign out ({{ g.admin.username }})</button>
+        </form>
+      </nav>
+      {% endif %}
+    </div>
+    <div class="gold-bar"></div>
+  </header>
+
+  <main class="container">
+    <div class="flashes" aria-live="polite">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }}" role="alert">{{ message }}</div>
+        {% endfor %}
+      {% endwith %}
+    </div>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer container">
+    <small>Confidential student data &mdash; authorised administrators only.</small>
+  </footer>
+</body>
+</html>

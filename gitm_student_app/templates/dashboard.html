@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Dashboard</h1>
+  <div class="actions">
+    <a class="btn btn-primary" href="{{ url_for('students.new_student') }}">+ Register Student</a>
+
+<a class="btn btn-gold" href="{{ url_for('students.student_codes') }}">
+    Generate Student Code
+</a>
+    <form method="post" action="{{ url_for('students.export_students') }}" class="inline-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <button type="submit" class="btn btn-gold">
+        Download All Classes
+    </button>
+
+    <select name="class_name">
+        <option value="">Select a class to download</option>
+        <option value="FE">FE</option>
+        <option value="SE">SE</option>
+        <option value="MCA">MCA</option>
+        <option value="MMS">MMS</option>
+    </select>
+
+    <button type="submit" class="btn btn-primary" onclick="this.form.class_name.required = true;">
+        Download Selected Class
+    </button>
+</form>
+  </div>
+</div>
+
+<section class="stats">
+  <div class="stat"><span class="stat-number">{{ total_students }}</span><span class="stat-label">Registered students</span></div>
+  <div class="stat"><span class="stat-number">{{ matches }}</span><span class="stat-label">{% if has_filters %}Matching current filters{% else %}Shown in list{% endif %}</span></div>
+</section>
+
+<section class="card">
+  <form method="post" action="{{ url_for('students.apply_filters') }}" class="filter-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field grow">
+      <label for="q">Search</label>
+      <input id="q" name="q" type="search" value="{{ filters.q }}" maxlength="100" placeholder="Name, EN No. or GIT No.">
+    </div>
+    <div class="field">
+      <label for="class_name">Class</label>
+      <select id="class_name" name="class_name">
+        <option value="">All classes</option>
+        {% for c in CLASS_CHOICES %}<option value="{{ c }}" {{ 'selected' if filters.class_name == c }}>{{ c }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="branch">Branch</label>
+      <select id="branch" name="branch">
+        <option value="">All branches</option>
+        {% for b in BRANCH_CHOICES %}<option value="{{ b }}" {{ 'selected' if filters.branch == b }}>{{ b }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="year">Admission year</label>
+      <select id="year" name="year">
+        <option value="">All years</option>
+        {% for y in years %}<option value="{{ y }}" {{ 'selected' if filters.year|string == y|string }}>{{ y }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="filter-buttons">
+      <button type="submit" class="btn btn-primary">Apply</button>
+      {% if has_filters %}
+      <button type="submit" class="btn btn-ghost" formaction="{{ url_for('students.reset_filters') }}">Reset</button>
+      {% endif %}
+    </div>
+  </form>
+</section>
+
+{% if students %}
+<section class="card table-card">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Full name</th><th>EN No.</th><th>Class</th><th>Branch</th><th>Year</th><th>GIT No.</th><th>Photo No.</th><th></th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for s in students %}
+      <tr>
+        <td data-label="Full name"><strong>{{ s.full_name }}</strong></td>
+        <td data-label="EN No.">{{ s.en_no }}</td>
+        <td data-label="Class">{{ s.class_name }}</td>
+        <td data-label="Branch">{{ s.branch }}</td>
+        <td data-label="Year">{{ s.admission_year }}</td>
+        <td data-label="GIT No."><span class="badge">{{ s.git_no }}</span></td>
+        <td data-label="Photo No.">
+          <form method="post" action="{{ url_for('students.set_photo_no', student_id=s.id) }}" class="photo-form" data-loading>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="return_to" value="dashboard">
+            <input type="hidden" name="page" value="{{ page }}">
+            <input type="text" name="photo_no" value="{{ s.photo_no or '' }}" maxlength="20" aria-label="Photo No. for {{ s.full_name }}" placeholder="&mdash;">
+            <button type="submit" class="btn btn-small btn-primary">Save</button>
+          </form>
+        </td>
+        <td data-label=""><a class="btn btn-small btn-ghost" href="{{ url_for('students.student_details', student_id=s.id) }}">View</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if pages > 1 %}
+  <nav class="pagination" aria-label="Pages">
+    {% if page > 1 %}<a class="btn btn-small btn-ghost" href="{{ url_for('students.dashboard', page=page-1) }}">&laquo; Previous</a>{% endif %}
+    <span>Page {{ page }} of {{ pages }}</span>
+    {% if page < pages %}<a class="btn btn-small btn-ghost" href="{{ url_for('students.dashboard', page=page+1) }}">Next &raquo;</a>{% endif %}
+  </nav>
+  {% endif %}
+</section>
+{% elif total_students == 0 %}
+<section class="card empty">
+  <h2>No students registered yet</h2>
+  <p class="muted">Add the first student to get started.</p>
+  <a class="btn btn-primary" href="{{ url_for('students.new_student') }}">+ Register Student</a>
+</section>
+{% else %}
+<section class="card empty">
+  <h2>No students match your search</h2>
+  <p class="muted">Try different search words or reset the filters.</p>
+  <form method="post" action="{{ url_for('students.reset_filters') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="btn btn-ghost">Reset filters</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}
